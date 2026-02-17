@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⭐ F A ⭐ — Bots</title>
+  <style>
+    :root{
+      --bg:#0f0f14;
+      --card:#151521;
+      --muted:#b8b8c7;
+      --text:#ffffff;
+      --primary:#5865F2;
+      --border: rgba(255,255,255,.08);
+      --shadow: 0 14px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 50% 0%, rgba(88,101,242,.16), transparent 60%), var(--bg);
+      color:var(--text);
+    }
+    a{ color:inherit; text-decoration:none; }
+    .container{ max-width: 1100px; margin: 0 auto; padding: 22px 18px 60px; }
+    header{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      position:sticky; top:0; backdrop-filter: blur(10px);
+      background: rgba(15,15,20,.65);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      z-index: 10;
+    }
+    .brand{
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .brand .title{
+      font-weight:800; letter-spacing:1px; font-size:18px;
+    }
+    .brand .desc{
+      font-size:13px; color:var(--muted);
+    }
+    .lang{
+      display:flex; gap:8px; align-items:center;
+      padding:6px; border:1px solid var(--border); border-radius: 999px;
+      background: rgba(255,255,255,.04);
+    }
+    .lang button{
+      border:0; cursor:pointer;
+      padding:8px 12px; border-radius: 999px;
+      background: transparent; color: var(--muted); font-weight:700;
+    }
+    .lang button.active{
+      background: rgba(88,101,242,.22);
+      color: var(--text);
+    }
+
+    .hero{
+      padding: 26px 0 6px;
+      display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap;
+    }
+    .hero h1{
+      margin:0;
+      font-size: clamp(24px, 3.4vw, 40px);
+      line-height:1.1;
+    }
+    .hero p{ margin:10px 0 0; color:var(--muted); max-width: 680px; }
+
+    .section{ margin-top: 26px; }
+    .section h2{ margin:0 0 12px; font-size:18px; }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:14px;
+    }
+    @media (max-width: 820px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent 60%), var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      overflow:hidden;
+    }
+    .botHead{
+      display:flex; gap:12px; align-items:center;
+    }
+    .avatar{
+      width:52px; height:52px; border-radius: 14px;
+      background: rgba(88,101,242,.22);
+      border: 1px solid rgba(88,101,242,.35);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900;
+    }
+    .botName{ font-weight:900; }
+    .botDesc{ margin:10px 0 12px; color: var(--muted); font-size:14px; }
+
+    .tags{ display:flex; flex-wrap:wrap; gap:8px; }
+    .tag{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      opacity:.92;
+    }
+
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-weight:800;
+      cursor:pointer;
+    }
+    .btn.primary{
+      background: var(--primary);
+      border-color: rgba(255,255,255,.12);
+    }
+    .btn:hover{ filter: brightness(1.05); }
+
+    .updates .item{
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px;
+      background: rgba(255,255,255,.03);
+      margin-bottom: 10px;
+    }
+    .updates .meta{ color: var(--muted); font-size:13px; margin-bottom: 6px; }
+    .updates ul{ margin: 6px 0 0; padding-inline-start: 18px; }
+    footer{
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .links{ display:flex; gap:10px; flex-wrap:wrap; }
+    .links a{ opacity:.9; }
+    .links a:hover{ opacity:1; color: var(--text); }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="title">⭐ F A ⭐</div>
+      <div class="desc" id="topDesc">بوتات دسكورد احترافية</div>
+    </div>
+
+    <div class="lang" aria-label="Language Toggle">
+      <button id="btnAR" class="active" type="button">AR</button>
+      <button id="btnEN" type="button">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1 id="heroTitle">بوتات ⭐ F A ⭐</h1>
+        <p id="heroText">اختر البوت المناسب لسيرفرك، شاهد المميزات، وأضفه مباشرة إلى دسكورد.</p>
+      </div>
+    </section>
+
+    <!-- BOTS -->
+    <section class="section">
+      <h2 id="botsTitle">البوتات</h2>
+      <div class="grid" id="botsGrid"></div>
+    </section>
+
+    <!-- UPDATES -->
+    <section class="section updates">
+      <h2 id="updatesTitle">آخر التحديثات</h2>
+
+      <div class="item">
+        <div class="meta" id="u1meta">18 Feb 2026 — أذكار</div>
+        <ul id="u1list">
+          <li>تحسين تنسيق الرسائل</li>
+          <li>إصلاح تأخير بسيط</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <div class="meta" id="u2meta">18 Feb 2026 — ⭐ F A ⭐ System</div>
+        <ul id="u2list">
+          <li>تحسين أداء اللوق</li>
+          <li>تسريع البرودكاست</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section">
+      <h2 id="aboutTitle">من نحن</h2>
+      <div class="card">
+        <p id="aboutText" style="margin:0; color: var(--muted); line-height:1.7;">
+          نحن فريق ⭐ F A ⭐ نقدم بوتات دسكورد احترافية تساعد في إدارة السيرفرات بسهولة واستقرار.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <div>© <span id="year"></span> ⭐ F A ⭐</div>
+      <div class="links">
+        <a id="supportLink" href="https://discord.gg/YOUR_SUPPORT" target="_blank" rel="noopener">Support</a>
+        <a href="index.html">Splash</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // ====== روابط (Placeholders) ======
+    const LINKS = {
+      ADHKAR_INVITE: "https://discord.com/oauth2/authorize?client_id=1460628427970187305&permissions=8&integration_type=0&scope=bot+applications.commands",
+      SYSTEM_INVITE: "https://discord.com/oauth2/authorize?client_id=1470474685346091219&permissions=8&integration_type=0&scope=bot+applications.commands",
+      SUPPORT_SERVER: "https://discord.gg/YOUR_SUPPORT"
+    };
+
+    // ====== نصوص + بيانات ثنائية اللغة ======
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        topDesc: "بوتات دسكورد احترافية",
+        heroTitle: "بوتات ⭐ F A ⭐",
+        heroText: "اختر البوت المناسب لسيرفرك، شاهد المميزات، وأضفه مباشرة إلى دسكورد.",
+        botsTitle: "البوتات",
+        updatesTitle: "آخر التحديثات",
+        aboutTitle: "من نحن",
+        aboutText: "نحن فريق ⭐ F A ⭐ نقدم بوتات دسكورد احترافية تساعد في إدارة السيرفرات بسهولة واستقرار.",
+        invite: "إضافة إلى دسكورد",
+        support: "الدعم",
+        bots: [
+          {
+            avatarText: "أذ",
+            name: "أذكار",
+            desc: "بوت يرسل الأذكار اليومية داخل السيرفر بشكل منظم.",
+            tags: ["أذكار يومية", "الصباح/المساء", "تذكير تلقائي"],
+            inviteUrl: LINKS.ADHKAR_INVITE
+          },
+          {
+            avatarText: "FA",
+            name: "⭐ F A ⭐ System",
+            desc: "بوت إدارة متكامل: سيستم + برودكاست + ترحيب + Logs.",
+            tags: ["System", "Broadcast", "Welcome", "Logs"],
+            inviteUrl: LINKS.SYSTEM_INVITE
+          }
+        ],
+        updates: {
+          u1meta: "18 Feb 2026 — أذكار",
+          u1: ["تحسين تنسيق الرسائل", "إصلاح تأخير بسيط"],
+          u2meta: "18 Feb 2026 — ⭐ F A ⭐ System",
+          u2: ["تحسين أداء اللوق", "تسريع البرودكاست"]
+        }
+      },
+      en: {
+        dir: "ltr",
+        topDesc: "Professional Discord bots",
+        heroTitle: "⭐ F A ⭐ Bots",
+        heroText: "Pick a bot, check features, and invite it to your Discord server.",
+        botsTitle: "Bots",
+        updatesTitle: "Latest Updates",
+        aboutTitle: "About Us",
+        aboutText: "We are ⭐ F A ⭐, creating professional Discord bots to manage servers efficiently and reliably.",
+        invite: "Invite to Discord",
+        support: "Support",
+        bots: [
+          {
+            avatarText: "AD",
+            name: "Adhkar",
+            desc: "Sends daily adhkar reminders to your server in a clean format.",
+            tags: ["Daily adhkar", "Morning/Evening", "Auto schedule"],
+            inviteUrl: LINKS.ADHKAR_INVITE
+          },
+          {
+            avatarText: "FA",
+            name: "⭐ F A ⭐ System",
+            desc: "All-in-one: System + Broadcast + Welcome + Logs. Fast and stable.",
+            tags: ["System", "Broadcast", "Welcome", "Logs"],
+            inviteUrl: LINKS.SYSTEM_INVITE
+          }
+        ],
+        updates: {
+          u1meta: "Feb 18, 2026 — Adhkar",
+          u1: ["Improved message formatting", "Fixed minor delay issue"],
+          u2meta: "Feb 18, 2026 — ⭐ F A ⭐ System",
+          u2: ["Improved logs performance", "Broadcast speed optimization"]
+        }
+      }
+    };
+
+    function setLang(lang){
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      // UI texts
+      document.getElementById("topDesc").textContent = t.topDesc;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroText").textContent = t.heroText;
+      document.getElementById("botsTitle").textContent = t.botsTitle;
+      document.getElementById("updatesTitle").textContent = t.updatesTitle;
+      document.getElementById("aboutTitle").textContent = t.aboutTitle;
+      document.getElementById("aboutText").textContent = t.aboutText;
+
+      // Updates
+      document.getElementById("u1meta").textContent = t.updates.u1meta;
+      document.getElementById("u2meta").textContent = t.updates.u2meta;
+
+      const u1 = document.getElementById("u1list");
+      const u2 = document.getElementById("u2list");
+      u1.innerHTML = t.updates.u1.map(x => `<li>${x}</li>`).join("");
+      u2.innerHTML = t.updates.u2.map(x => `<li>${x}</li>`).join("");
+
+      // Support link
+      const supportLink = document.getElementById("supportLink");
+      supportLink.href = LINKS.SUPPORT_SERVER;
+      supportLink.textContent = t.support;
+
+      // Render bots
+      const grid = document.getElementById("botsGrid");
+      grid.innerHTML = "";
+      t.bots.forEach(b => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="botHead">
+            <div class="avatar">${b.avatarText}</div>
+            <div>
+              <div class="botName">${b.name}</div>
+              <div class="botDesc">${b.desc}</div>
+            </div>
+          </div>
+
+          <div class="tags">
+            ${b.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}
+          </div>
+
+          <div class="actions">
+            <a class="btn primary" href="${b.inviteUrl}" target="_blank" rel="noopener">${t.invite}</a>
+            <a class="btn" href="${LINKS.SUPPORT_SERVER}" target="_blank" rel="noopener">${t.support}</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Buttons active state
+      document.getElementById("btnAR").classList.toggle("active", lang === "ar");
+      document.getElementById("btnEN").classList.toggle("active", lang === "en");
+
+      // Save
+      localStorage.setItem("fa_lang", lang);
+    }
+
+    // init
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const saved = localStorage.getItem("fa_lang") || "ar";
+    setLang(saved);
+
+    document.getElementById("btnAR").addEventListener("click", () => setLang("ar"));
+    document.getElementById("btnEN").addEventListener("click", () => setLang("en"));
+  </script>
+</body>
+</html>
