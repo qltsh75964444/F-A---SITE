@@ -1,140 +1,264 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<title>لوحة التحكم - FA</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>⭐ F A ⭐ Dashboard</title>
 <style>
-body{
-  font-family: Arial;
-  background:#0f0f14;
-  color:white;
-  padding:20px;
-}
-select,button{
-  padding:10px;
-  margin:5px;
-  border-radius:6px;
-  border:none;
-}
-.card{
-  background:#1a1a22;
-  padding:15px;
-  border-radius:10px;
-  margin-top:15px;
-}
-button{
-  background:#5865F2;
-  color:white;
-  cursor:pointer;
-}
+  :root{--bg:#0f0f14;--card:#1a1a22;--muted:#b8b8c7;--primary:#5865F2;--danger:#ff6b6b;}
+  body{margin:0;background:var(--bg);color:#fff;font-family:Arial;padding:18px}
+  .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .btn{border:0;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:700}
+  .btn.primary{background:var(--primary);color:#fff}
+  .btn.ghost{background:rgba(255,255,255,.06);color:#fff}
+  .card{background:var(--card);padding:14px;border-radius:14px;margin-top:12px}
+  select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff}
+  label{display:block;margin:10px 0 6px;color:var(--muted);font-size:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:760px){.row{grid-template-columns:1fr}}
+  .msg{margin-top:10px;color:var(--muted)}
+  .alert{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35);color:#fff}
+  .small{font-size:13px;color:var(--muted);margin-top:6px}
 </style>
 </head>
 <body>
 
-<h2>لوحة التحكم ⭐ F A ⭐</h2>
-
-<button onclick="login()">تسجيل الدخول عبر Discord</button>
-
-<div class="card">
-<h3>السيرفرات</h3>
-<select id="guilds"></select>
-<button onclick="loadChannels()">تحميل الرومات</button>
+<div class="top">
+  <div>
+    <h2 style="margin:0">⭐ F A ⭐ Dashboard</h2>
+    <div class="small" id="status">جاهز</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ghost" onclick="testApi()">اختبار</button>
+    <button class="btn ghost" onclick="loadGuilds()">تحديث السيرفرات</button>
+    <button class="btn primary" onclick="login()">تسجيل الدخول</button>
+  </div>
 </div>
 
 <div class="card">
-<h3>إعدادات السيستم</h3>
-<label>Log Channel</label>
-<select id="log_channel"></select><br>
+  <label>اختر السيرفر</label>
+  <select id="guilds"></select>
 
-<label>Welcome Channel</label>
-<select id="welcome_channel"></select><br>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost" onclick="loadChannels()">تحميل الرومات</button>
+    <button class="btn ghost" onclick="loadSaved()">جلب الإعدادات المحفوظة</button>
+  </div>
 
-<label>Broadcast Channel</label>
-<select id="broadcast_channel"></select><br>
+  <div id="alertBox" class="alert" style="display:none"></div>
+  <div id="inviteBox" style="display:none; margin-top:10px">
+    <a id="inviteBtn" class="btn primary" href="#" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">
+      إضافة البوت إلى السيرفر
+    </a>
+  </div>
 </div>
 
 <div class="card">
-<h3>إعدادات الأذكار</h3>
-<label>Adhkar Channel</label>
-<select id="adhkar_channel"></select>
+  <h3 style="margin:0 0 10px">إعدادات السيستم</h3>
+
+  <label>Log Channel</label>
+  <select id="log_channel"></select>
+
+  <label>Welcome Channel</label>
+  <select id="welcome_channel"></select>
+
+  <label>Broadcast Channel</label>
+  <select id="broadcast_channel"></select>
 </div>
 
-<button onclick="save()">حفظ الإعدادات</button>
+<div class="card">
+  <h3 style="margin:0 0 10px">إعدادات الأذكار</h3>
+
+  <label>Adhkar Channel</label>
+  <select id="adhkar_channel"></select>
+</div>
+
+<button class="btn primary" style="margin-top:12px;width:100%" onclick="save()">حفظ الإعدادات</button>
 
 <script>
+  const API = "https://fa-api.qltsh7596.workers.dev";
+  const PAGES = "https://fa-site.pages.dev";
+  const SYSTEM_CLIENT_ID = "1470474685346091219";
 
-const API = "https://fa-api.qltsh7596.workers.dev";
+  const elStatus = document.getElementById("status");
+  const elAlert = document.getElementById("alertBox");
+  const elInviteBox = document.getElementById("inviteBox");
+  const elInviteBtn = document.getElementById("inviteBtn");
 
-function login(){
-  window.location.href = API + "/auth/login?redirect=https://fa-site.pages.dev/dashboard.html";
-}
+  function setStatus(t){ elStatus.textContent = t; }
+  function showAlert(msg){
+    elAlert.style.display = "block";
+    elAlert.textContent = msg;
+  }
+  function hideAlert(){
+    elAlert.style.display = "none";
+    elAlert.textContent = "";
+  }
+  function showInvite(guildId){
+    // دعوة البوت (Admin) — تقدر تعدل permissions لاحقاً
+    const invite = `https://discord.com/oauth2/authorize?client_id=${SYSTEM_CLIENT_ID}&scope=bot%20applications.commands&permissions=8&guild_id=${guildId}&disable_guild_select=true`;
+    elInviteBtn.href = invite;
+    elInviteBox.style.display = "block";
+  }
+  function hideInvite(){ elInviteBox.style.display = "none"; }
 
-async function loadGuilds(){
-  let res = await fetch(API + "/api/guilds", {credentials:"include"});
-  if(res.status !== 200) return;
-  let data = await res.json();
+  function login(){
+    window.location.href = `${API}/auth/login?redirect=${encodeURIComponent(PAGES + "/dashboard.html")}`;
+  }
 
-  let select = document.getElementById("guilds");
-  select.innerHTML = "";
+  async function testApi(){
+    hideAlert(); hideInvite();
+    setStatus("يتم الاختبار...");
+    const r = await fetch(`${API}/api/guilds`, { credentials:"include" });
+    const t = await r.text();
+    setStatus(`اختبار /api/guilds: HTTP ${r.status}`);
+    showAlert(t);
+  }
 
-  data.guilds.forEach(g=>{
-    let opt = document.createElement("option");
-    opt.value = g.id;
-    opt.textContent = g.name;
-    select.appendChild(opt);
-  });
-}
+  async function loadGuilds(){
+    hideAlert(); hideInvite();
+    setStatus("تحميل السيرفرات...");
+    const res = await fetch(`${API}/api/guilds`, { credentials:"include" });
+    if(!res.ok){
+      const t = await res.text();
+      setStatus("ما قدر يجيب السيرفرات");
+      showAlert(`HTTP ${res.status}\n${t}\n\nالحل: اضغط تسجيل الدخول ثم رجع هنا.`);
+      return;
+    }
+    const data = await res.json();
+    const select = document.getElementById("guilds");
+    select.innerHTML = "";
+    if(!data.guilds || data.guilds.length === 0){
+      setStatus("لا يوجد سيرفرات بصلاحية Admin");
+      showAlert("لازم تكون Admin/Manage Server في السيرفر عشان يظهر هنا.");
+      return;
+    }
+    data.guilds.forEach(g=>{
+      const opt = document.createElement("option");
+      opt.value = g.id;
+      opt.textContent = g.name;
+      select.appendChild(opt);
+    });
+    setStatus(`تم تحميل ${data.guilds.length} سيرفر`);
+  }
 
-async function loadChannels(){
-  let guild = document.getElementById("guilds").value;
-
-  let res = await fetch(API + `/api/guilds/${guild}/channels`, {credentials:"include"});
-  let data = await res.json();
-
-  ["log_channel","welcome_channel","broadcast_channel","adhkar_channel"].forEach(id=>{
-    let s = document.getElementById(id);
+  function fillSelect(id, channels){
+    const s = document.getElementById(id);
     s.innerHTML = "";
-    data.channels.forEach(c=>{
-      let opt = document.createElement("option");
+    channels.forEach(c=>{
+      const opt = document.createElement("option");
       opt.value = c.id;
-      opt.textContent = c.name;
+      opt.textContent = "#" + c.name;
       s.appendChild(opt);
     });
-  });
-}
+  }
 
-async function save(){
-  let guild = document.getElementById("guilds").value;
+  async function loadChannels(){
+    hideAlert(); hideInvite();
+    const guildId = document.getElementById("guilds").value;
+    if(!guildId){ setStatus("اختر سيرفر"); return; }
 
-  let systemConfig = {
-    logs_channel_id: document.getElementById("log_channel").value,
-    welcome_channel_id: document.getElementById("welcome_channel").value,
-    broadcast_channel_id: document.getElementById("broadcast_channel").value
-  };
+    setStatus("تحميل الرومات...");
+    const res = await fetch(`${API}/api/guilds/${guildId}/channels`, { credentials:"include" });
+    const data = await res.json().catch(()=> ({}));
 
-  let adhkarConfig = {
-    adhkar_channel_id: document.getElementById("adhkar_channel").value
-  };
+    // ✅ رسالة احترافية إذا البوت مو موجود
+    if (data && data.error === "bot_not_in_server") {
+      setStatus("البوت غير موجود");
+      showAlert("عذراً، البوت ليس في سيرفرك!");
+      showInvite(guildId);
+      return;
+    }
 
-  await fetch(API + `/api/config/${guild}?bot=system`, {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    credentials:"include",
-    body:JSON.stringify(systemConfig)
-  });
+    if(!res.ok || !data.channels){
+      setStatus("فشل تحميل الرومات");
+      showAlert(JSON.stringify(data, null, 2));
+      return;
+    }
 
-  await fetch(API + `/api/config/${guild}?bot=adhkar`, {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    credentials:"include",
-    body:JSON.stringify(adhkarConfig)
-  });
+    fillSelect("log_channel", data.channels);
+    fillSelect("welcome_channel", data.channels);
+    fillSelect("broadcast_channel", data.channels);
+    fillSelect("adhkar_channel", data.channels);
+    setStatus(`تم تحميل ${data.channels.length} روم`);
+  }
 
-  alert("تم الحفظ");
-}
+  async function loadSaved(){
+    hideAlert(); hideInvite();
+    const guildId = document.getElementById("guilds").value;
+    if(!guildId){ setStatus("اختر سيرفر"); return; }
+    setStatus("جلب الإعدادات المحفوظة...");
 
-loadGuilds();
+    const [r1, r2] = await Promise.all([
+      fetch(`${API}/api/config/${guildId}?bot=system`, { credentials:"include" }),
+      fetch(`${API}/api/config/${guildId}?bot=adhkar`, { credentials:"include" })
+    ]);
 
+    const d1 = await r1.json().catch(()=> ({}));
+    const d2 = await r2.json().catch(()=> ({}));
+
+    if(!r1.ok || !r2.ok){
+      setStatus("فشل جلب الإعدادات");
+      showAlert(JSON.stringify({system:d1, adhkar:d2}, null, 2));
+      return;
+    }
+
+    // إذا كانت الرومات محمّلة، نضبط القيم المختارة
+    const sys = d1.config || {};
+    const adh = d2.config || {};
+    if(sys.logs_channel_id) document.getElementById("log_channel").value = sys.logs_channel_id;
+    if(sys.welcome_channel_id) document.getElementById("welcome_channel").value = sys.welcome_channel_id;
+    if(sys.broadcast_channel_id) document.getElementById("broadcast_channel").value = sys.broadcast_channel_id;
+    if(adh.adhkar_channel_id) document.getElementById("adhkar_channel").value = adh.adhkar_channel_id;
+
+    setStatus("تم جلب الإعدادات ✅");
+  }
+
+  async function save(){
+    hideAlert(); hideInvite();
+    const guildId = document.getElementById("guilds").value;
+    if(!guildId){ setStatus("اختر سيرفر"); return; }
+
+    const systemConfig = {
+      logs_channel_id: document.getElementById("log_channel").value || null,
+      welcome_channel_id: document.getElementById("welcome_channel").value || null,
+      broadcast_channel_id: document.getElementById("broadcast_channel").value || null
+    };
+
+    const adhkarConfig = {
+      adhkar_channel_id: document.getElementById("adhkar_channel").value || null
+    };
+
+    setStatus("حفظ الإعدادات...");
+    const [r1, r2] = await Promise.all([
+      fetch(`${API}/api/config/${guildId}?bot=system`, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        credentials:"include",
+        body: JSON.stringify(systemConfig)
+      }),
+      fetch(`${API}/api/config/${guildId}?bot=adhkar`, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        credentials:"include",
+        body: JSON.stringify(adhkarConfig)
+      })
+    ]);
+
+    const t1 = await r1.text();
+    const t2 = await r2.text();
+
+    if(!r1.ok || !r2.ok){
+      setStatus("فشل الحفظ");
+      showAlert(`system: HTTP ${r1.status}\n${t1}\n\nadhkar: HTTP ${r2.status}\n${t2}`);
+      return;
+    }
+
+    setStatus("تم الحفظ ✅");
+  }
+
+  // تحميل تلقائي
+  loadGuilds();
 </script>
+
 </body>
 </html>
