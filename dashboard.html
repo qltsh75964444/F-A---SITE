@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لوحة التحكم - FA</title>
+<style>
+body{
+  font-family: Arial;
+  background:#0f0f14;
+  color:white;
+  padding:20px;
+}
+select,button{
+  padding:10px;
+  margin:5px;
+  border-radius:6px;
+  border:none;
+}
+.card{
+  background:#1a1a22;
+  padding:15px;
+  border-radius:10px;
+  margin-top:15px;
+}
+button{
+  background:#5865F2;
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<h2>لوحة التحكم ⭐ F A ⭐</h2>
+
+<button onclick="login()">تسجيل الدخول عبر Discord</button>
+
+<div class="card">
+<h3>السيرفرات</h3>
+<select id="guilds"></select>
+<button onclick="loadChannels()">تحميل الرومات</button>
+</div>
+
+<div class="card">
+<h3>إعدادات السيستم</h3>
+<label>Log Channel</label>
+<select id="log_channel"></select><br>
+
+<label>Welcome Channel</label>
+<select id="welcome_channel"></select><br>
+
+<label>Broadcast Channel</label>
+<select id="broadcast_channel"></select><br>
+</div>
+
+<div class="card">
+<h3>إعدادات الأذكار</h3>
+<label>Adhkar Channel</label>
+<select id="adhkar_channel"></select>
+</div>
+
+<button onclick="save()">حفظ الإعدادات</button>
+
+<script>
+
+const API = "https://fa-api.qltsh7596.workers.dev";
+
+function login(){
+  window.location.href = API + "/auth/login?redirect=https://fa-site.pages.dev/dashboard.html";
+}
+
+async function loadGuilds(){
+  let res = await fetch(API + "/api/guilds", {credentials:"include"});
+  if(res.status !== 200) return;
+  let data = await res.json();
+
+  let select = document.getElementById("guilds");
+  select.innerHTML = "";
+
+  data.guilds.forEach(g=>{
+    let opt = document.createElement("option");
+    opt.value = g.id;
+    opt.textContent = g.name;
+    select.appendChild(opt);
+  });
+}
+
+async function loadChannels(){
+  let guild = document.getElementById("guilds").value;
+
+  let res = await fetch(API + `/api/guilds/${guild}/channels`, {credentials:"include"});
+  let data = await res.json();
+
+  ["log_channel","welcome_channel","broadcast_channel","adhkar_channel"].forEach(id=>{
+    let s = document.getElementById(id);
+    s.innerHTML = "";
+    data.channels.forEach(c=>{
+      let opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.name;
+      s.appendChild(opt);
+    });
+  });
+}
+
+async function save(){
+  let guild = document.getElementById("guilds").value;
+
+  let systemConfig = {
+    logs_channel_id: document.getElementById("log_channel").value,
+    welcome_channel_id: document.getElementById("welcome_channel").value,
+    broadcast_channel_id: document.getElementById("broadcast_channel").value
+  };
+
+  let adhkarConfig = {
+    adhkar_channel_id: document.getElementById("adhkar_channel").value
+  };
+
+  await fetch(API + `/api/config/${guild}?bot=system`, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    credentials:"include",
+    body:JSON.stringify(systemConfig)
+  });
+
+  await fetch(API + `/api/config/${guild}?bot=adhkar`, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    credentials:"include",
+    body:JSON.stringify(adhkarConfig)
+  });
+
+  alert("تم الحفظ");
+}
+
+loadGuilds();
+
+</script>
+</body>
+</html>
